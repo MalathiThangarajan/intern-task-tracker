@@ -22,6 +22,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [dbError, setDbError] = useState('');
 
+  // Track Supabase auth session
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -34,11 +35,13 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Load tasks when user logs in
   useEffect(() => {
     if (session) fetchTasks();
     else setTasks([]);
   }, [session]);
 
+  // READ tasks
   const fetchTasks = async () => {
     setLoading(true);
     setDbError('');
@@ -55,6 +58,7 @@ export default function App() {
     setLoading(false);
   };
 
+  // Auth handlers
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthError('');
@@ -73,6 +77,7 @@ export default function App() {
     await supabase.auth.signOut();
   };
 
+  // CREATE task
   const handleAddTask = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
@@ -94,6 +99,7 @@ export default function App() {
     }
   };
 
+  // UPDATE task status
   const handleStatusChange = async (id, newStatus) => {
     setDbError('');
     const { error } = await supabase
@@ -108,6 +114,7 @@ export default function App() {
     }
   };
 
+  // UPDATE task title
   const handleSaveEdit = async (id) => {
     if (!editTitle.trim()) return;
     setDbError('');
@@ -124,6 +131,7 @@ export default function App() {
     }
   };
 
+  // DELETE task
   const handleDeleteTask = async (id) => {
     setDbError('');
     const { error } = await supabase.from('tasks').delete().eq('id', id);
@@ -134,6 +142,7 @@ export default function App() {
     }
   };
 
+  // LOGIN / SIGN UP VIEW
   if (!session) {
     return (
       <div style={{ maxWidth: '400px', margin: '60px auto', fontFamily: 'sans-serif', padding: '24px', border: '1px solid #cbd5e1', borderRadius: '8px' }}>
@@ -167,10 +176,11 @@ export default function App() {
     );
   }
 
+  // AUTHENTICATED TASK TRACKER VIEW
   return (
     <div style={{ maxWidth: '650px', margin: '40px auto', fontFamily: 'sans-serif', padding: '0 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h1>Intern Task Tracker</h1>
+        <h1>Intern Task Tracker (v1.1)</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '13px', color: '#475569' }}>{session.user.email}</span>
           <button onClick={handleLogout} style={{ padding: '6px 12px', cursor: 'pointer' }}>
@@ -179,6 +189,7 @@ export default function App() {
         </div>
       </div>
 
+      {/* Add-Task Form */}
       <form onSubmit={handleAddTask} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
         <input
           type="text"
@@ -203,6 +214,7 @@ export default function App() {
         </div>
       )}
 
+      {/* Task List */}
       {loading ? (
         <p>Loading tasks...</p>
       ) : tasks.length === 0 ? (
